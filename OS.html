@@ -7,10 +7,24 @@
     <style>
         body {
             font-family: Arial, sans-serif;
-            margin: 20px;
+            margin: 0;
             background-color: black;
             color: white;
+            display: flex;              /* ativa flexbox */
+            justify-content: center;    /* centraliza horizontalmente */
+            align-items: center;        /* centraliza verticalmente */
+            height: 100vh;              /* ocupa toda a altura da tela */
         }
+        form {
+        
+            width: 100%;
+            max-width: 700px;
+            background-color: #111;
+            padding: 50px;       /* adiciona espaço interno em todos os lados */
+            border-radius: 10px;
+            box-sizing: border-box; /* garante que o padding não estoure a largura */
+        }
+        
         input, textarea {
             width: 100%;
             margin: 10px 0;
@@ -27,11 +41,13 @@
             border: none;
             border-radius: 5px;
             cursor: pointer;
+            display: block;             /* ocupa linha inteira */
+            margin: 20px auto 0;        /* centraliza horizontalmente */
         }
         h1 {
             text-align: center;
             color: yellow;
-            font-size: 24px;
+            font-size: 30px;
             font-weight: bold;
         }
         .form-group {
@@ -51,8 +67,8 @@
     </style>
 </head>
 <body>
-    <h1>VANTECH - Ordem de Serviço</h1>
     <form id="osForm">
+        <h1>VANTECH - Ordem de Serviço</h1>
         <div class="form-group">
             <input type="text" id="nomeCliente" placeholder="Nome do Cliente" required>
         </div>
@@ -207,18 +223,18 @@
                 });
             }
 
-                                // Informação sobre o prazo
+           // Informação sobre o prazo
             y += lineHeight * 2;
             doc.text("O técnico José Erivan ficará responsável pelo seu atendimento.", 10, y);
             y += lineHeight;
-            doc.text("O cliente está ciente de que o prazo máximo para resgatar o aparelho é de 90 dias.", 10, y);
+            doc.text("O cliente está ciente de que o prazo máximo para resgatar o", 10, y);
             y += lineHeight;
-            doc.text("Após esse prazo, o aparelho será vendido", 10, y);
+            doc.text("aparelho é de 90 dias. Após esse prazo, o aparelho será vendido", 10, y);
             y += lineHeight; // Quebra de linha
             doc.text("para compensar o custo das peças substituídas e a mão de obra.", 10, y);
             y += lineHeight * 3; // Espaço para assinatura
 
-            // Assinatura do Cliente
+            // Assinatura do Técnico
             doc.text("Assinatura técnico: ____________________________________", 10, y);
 
             // Salvando o PDF
