@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ordem de Serviço - VANTECH</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: black;
+            color: white;
+        }
+        input, textarea {
+            width: 100%;
+            margin: 10px 0;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background-color: #333;
+            color: white;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        h1 {
+            text-align: center;
+            color: yellow;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .date-group {
+            display: flex;
+            justify-content: space-between;
+        }
+        .date-group input {
+            flex: 1;
+            margin-right: 10px;
+        }
+        .date-group input:last-child {
+            margin-right: 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>VANTECH - Ordem de Serviço</h1>
+    <form id="osForm">
+        <div class="form-group">
+            <input type="text" id="nomeCliente" placeholder="Nome do Cliente" required>
+        </div>
+        <div class="form-group">
+            <input type="text" id="descricao" placeholder="Modelo do Aparelho" required>
+        </div>
+        <div class="form-group">
+            <textarea id="defeito" placeholder="Defeito Relatado" required></textarea>
+        </div>
+        <div class="form-group date-group">
+            <input type="date" id="dataEntrada" required>
+            <input type="date" id="dataSaida" required>
+        </div>
+        <div class="form-group">
+            <input type="text" id="telefone" placeholder="Telefone para Contato (Ex: 11 91234-5678)" required>
+        </div>
+        <div class="form-group">
+            <textarea id="observacoes" placeholder="Observações (Opcional)"></textarea>
+        </div>
+        <button type="submit">Gerar OS</button>
+    </form>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        // Máscara para Telefone
+        document.getElementById('telefone').addEventListener('input', function (e) {
+            let value = this.value
+                .replace(/\D/g, '') // Remove caracteres não numéricos
+                .replace(/^(\d{2})(\d)/g, '($1) $2') // Adiciona parênteses
+                .replace(/(\d{5})(\d)/, '$1-$2'); // Adiciona hífen
+            this.value = value;
+        });
+
+        document.getElementById('osForm').onsubmit = function (e) {
+            e.preventDefault();
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            function centerText(doc, text, y) {
+                const pageWidth = doc.internal.pageSize.getWidth();
+                const textWidth = doc.getTextWidth(text);
+                const x = (pageWidth - textWidth) / 2;
+                doc.text(text, x, y);
+            }
+
+            // Adicionando borda
+            doc.rect(5, 5, 200, 287, 'S');
+
+            const nomeCliente = document.getElementById('nomeCliente').value;
+            const descricao = document.getElementById('descricao').value;
+            const defeito = document.getElementById('defeito').value;
+            const dataEntrada = document.getElementById('dataEntrada').value.split('-').reverse().join('/');
+            const dataSaida = document.getElementById('dataSaida').value.split('-').reverse().join('/');
+            const telefone = document.getElementById('telefone').value;
+            const observacoes = document.getElementById('observacoes').value;
+
+            let y = 20; // Posição inicial
+            const lineHeight = 8; // Espaçamento entre linhas
+
+            // Título
+            doc.setFontSize(16);
+            doc.setFont('helvetica', 'bold');
+            centerText(doc, "VANTECH ORDEM DE SERVIÇO", y);
+            y += lineHeight * 2;
+
+            // Texto Normal
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'normal');
+
+            // Nome do Cliente
+            doc.text(`Nome do cliente: ${nomeCliente}`, 10, y);
+            y += lineHeight;
+
+            // Modelo do Aparelho
+            doc.text(`Modelo do aparelho: ${descricao}`, 10, y);
+            y += lineHeight;
+
+            // Defeito Relatado
+            let defectLines = doc.splitTextToSize(`Defeito relatado: ${defeito}`, 180);
+            defectLines.forEach(line => {
+                doc.text(line, 10, y);
+                y += lineHeight;
+            });
+
+            // Formatação das datas
+            doc.text(`Data de entrada: ${dataEntrada}           Data de saída: ${dataSaida}`, 10, y);
+            y += lineHeight;
+
+            // Telefone
+            doc.text(`Telefone para contato: ${telefone}`, 10, y);
+            y += lineHeight;
+
+            // Observações
+            if (observacoes) {
+                let obsLines = doc.splitTextToSize(`Observações: ${observacoes}`, 180);
+                obsLines.forEach(line => {
+                    doc.text(line, 10, y);
+                    y += lineHeight;
+                });
+            }
+
+            // Informação sobre o prazo
+            y += lineHeight * 2;
+            doc.text("Ao assinar a linha abaixo o cliente está ciente que o prazo máximo para", 10, y);
+            y += lineHeight;
+            doc.text("resgatar o aparelho é de 90 dias. Após esse prazo o aparelho será vendido", 10, y);
+            y += lineHeight;
+            doc.text("para compensação do preço da peça substituída e mão de obra do mesmo.", 10, y);
+            y += lineHeight * 3; // Espaço para assinatura
+
+            // Assinatura do Cliente
+            doc.text("Assinatura do cliente: ____________________________________", 10, y);
+            y += lineHeight;
+
+            // Adicionando a Via do Cliente na mesma página
+            y += lineHeight; // Espaço antes da via do cliente
+            doc.setFontSize(16);
+            doc.setFont('helvetica', 'bold');
+            centerText(doc, "VANTECH ORDEM DE SERVIÇO - VIA DO CLIENTE", y);
+            y += lineHeight * 2;
+
+            // Nome do Cliente
+            doc.setFontSize(12);
+            doc.setFont('helvetica', 'normal');
+            doc.text(`Nome do cliente: ${nomeCliente}`, 10, y);
+            y += lineHeight;
+
+            // Modelo do Aparelho
+            doc.text(`Modelo do aparelho: ${descricao}`, 10, y);
+            y += lineHeight;
+
+            // Defeito Relatado
+            defectLines.forEach(line => {
+                doc.text(line, 10, y);
+                y += lineHeight;
+            });
+
+            // Datas
+            doc.text(`Data de entrada: ${dataEntrada}           Data de saída: ${dataSaida}`, 10, y);
+            y += lineHeight;
+
+            // Telefone
+            doc.text(`Telefone para contato: ${telefone}`, 10, y);
+            y += lineHeight;
+
+            // Observações
+            if (observacoes) {
+                let obsLines = doc.splitTextToSize(`Observações: ${observacoes}`, 180);
+                obsLines.forEach(line => {
+                    doc.text(line, 10, y);
+                    y += lineHeight;
+                });
+            }
+
+                                // Informação sobre o prazo
+            y += lineHeight * 2;
+            doc.text("O técnico José Erivan ficará responsável pelo seu atendimento.", 10, y);
+            y += lineHeight;
+            doc.text("O cliente está ciente de que o prazo máximo para resgatar o aparelho é de 90 dias.", 10, y);
+            y += lineHeight;
+            doc.text("Após esse prazo, o aparelho será vendido", 10, y);
+            y += lineHeight; // Quebra de linha
+            doc.text("para compensar o custo das peças substituídas e a mão de obra.", 10, y);
+            y += lineHeight * 3; // Espaço para assinatura
+
+            // Assinatura do Cliente
+            doc.text("Assinatura técnico: ____________________________________", 10, y);
+
+            // Salvando o PDF
+            doc.save('ordem_de_servico.pdf');
+        };
+    </script>
+</body>
+</html>
